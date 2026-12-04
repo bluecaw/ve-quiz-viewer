@@ -23,9 +23,53 @@
       color: var(--text);
       line-height: 1.65;
       margin: 0;
-      padding: 20px;
+      padding: 0 20px 24px;
     }
     .container { max-width: 860px; margin: 0 auto; }
+    .top-audio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 10px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+    .audio-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .top-audio-bar audio {
+      height: 36px;
+      flex: 1 1 240px;
+      min-width: 200px;
+    }
+    .audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .audio-controls button {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .audio-controls button:hover { opacity: 0.9; }
+    .audio-controls button.active-speed { background: var(--primary); }
     h1 { font-size: 1.5rem; margin: 0 0 16px; color: #0f172a; }
     .filter-card, .question-card {
       background: var(--card-bg);
@@ -161,6 +205,19 @@
 </head>
 <body>
 <div class="container">
+  <div class="top-audio-bar">
+    <div class="audio-title">音声ガイド（約10分）</div>
+    <audio id="topAudio" controls preload="metadata" src="audio/guide-10min.mp3"></audio>
+    <div class="audio-controls">
+      <button type="button" onclick="skipAudio(-10)">-10秒</button>
+      <button type="button" onclick="skipAudio(10)">+10秒</button>
+      <button type="button" onclick="skipAudio(30)">+30秒</button>
+      <button type="button" id="speed-1" class="active-speed" onclick="setSpeed(1.0)">1.0x</button>
+      <button type="button" id="speed-1.5" onclick="setSpeed(1.5)">1.5x</button>
+      <button type="button" id="speed-2" onclick="setSpeed(2.0)">2.0x</button>
+    </div>
+  </div>
+
   <h1>2026 VE模擬試験 演習ビューアー</h1>
 
   <div class="filter-card">
@@ -195,6 +252,25 @@
 </div>
 
 <script>
+const topAudio = document.getElementById("topAudio");
+
+function skipAudio(seconds) {
+  if (!topAudio) return;
+  const duration = isNaN(topAudio.duration) ? Infinity : topAudio.duration;
+  topAudio.currentTime = Math.min(Math.max(0, topAudio.currentTime + seconds), duration);
+}
+
+function setSpeed(rate) {
+  if (!topAudio) return;
+  topAudio.playbackRate = rate;
+  [1.0, 1.5, 2.0].forEach(r => {
+    const btn = document.getElementById(`speed-${r}`);
+    if (btn) {
+      btn.classList.toggle("active-speed", r === rate);
+    }
+  });
+}
+
 const EMBEDDED_QUESTIONS = [
   {"id":1,"type":"1正誤判定","category":"1-1企業経営とＶＥ","number":1,"item_id":"01-01.19","question":"ＶＥの目的は、企業内の総原価を最低にすることである。","answer":"×","explanation":"価値を上げて利益を出し、社会に貢献する"},
   {"id":2,"type":"1正誤判定","category":"1-1企業経営とＶＥ","number":2,"item_id":"01-04.17","question":"ＶＥは、資源の有効活用をはかることによって社会に貢献するための方法論である。","answer":"○","explanation":null},
@@ -272,7 +348,7 @@ const EMBEDDED_QUESTIONS = [
   {"id":74,"type":"6並替","category":"1-5ＶＥ実施手順","number":2,"item_id":"06-01.19","question":"以下の語群から適切なものを選び、VE実施手順の詳細ステップを完成させなさい。","pool":[{"key":"A","text":"現行コスト分析"},{"key":"B","text":"機能定義"},{"key":"C","text":"具体化"},{"key":"D","text":"機能別コスト分析"},{"key":"E","text":"ＶＥ対象の情報収集"},{"key":"F","text":"機能評価"},{"key":"G","text":"アイデア発想"},{"key":"H","text":"代替案作成"},{"key":"I","text":"機能の整理"},{"key":"J","text":"洗練化"},{"key":"K","text":"機能の評価"},{"key":"L","text":"概略評価"},{"key":"M","text":"機能の分析"},{"key":"N","text":"対象分野の選定"},{"key":"O","text":"詳細評価"},{"key":"P","text":"機能の定義"}],"steps":["VE実施手順1","VE実施手順2","VE実施手順3","VE実施手順4","VE実施手順5","VE実施手順6","VE実施手順7","VE実施手順8","VE実施手順9","VE実施手順10"],"answer":["E","P","I","D","K","N","G","L","C","O"],"explanation":null},
   {"id":75,"type":"7機能系統図","category":"2-1-4機能の整理","number":1,"item_id":null,"question":"以下の［語群］の語句は、石油ファンヒータの機能を定義した一部である。これらの機能の相互関係を整理し、下図の機能系統図の空欄Ａ欄からＦ欄にあてはまるもっとも適切な機能を語群から選びなさい。","pool":[{"key":"1","text":"風をつくる。"},{"key":"2","text":"灯油を蓄える。"},{"key":"3","text":"温風をつくる。"},{"key":"4","text":"熱を発生する。"},{"key":"5","text":"灯油を燃焼する。"},{"key":"6","text":"ファンを回転させる。"}],"answer":{"A":"3","B":"4","C":"1","D":"2or5","E":"2or5","F":"6"},"explanation":"※空欄A〜Fと対応する語群番号（1〜6）を示しています。"},
   {"id":76,"type":"7機能系統図","category":"2-1-4機能の整理","number":2,"item_id":null,"question":"以下の［語群］の語句は、電子レンジの機能を定義した一部である。これらの機能の相互関係を整理し、下図の機能系統図の空欄Ａ欄からＦ欄にあてはまるもっとも適切な機能を語群から選びなさい。","pool":[{"key":"1","text":"飲食物を収納する。"},{"key":"2","text":"加熱ムラを防ぐ。"},{"key":"3","text":"飲食物をあたためる。"},{"key":"4","text":"マイクロ波を飲食物に当てる。"},{"key":"5","text":"ターンテーブルを回す。"},{"key":"6","text":"マイクロ波を発生する。"}],"answer":{"A":"3","B":"4","C":"2","D":"1or6","E":"1or6","F":"5"},"explanation":"※空欄A〜Fと対応する語群番号（1〜6）を示しています。"},
-  {"id":77,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":1,"item_id":"08-04.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\n固定式電話機","options":[{"key":"A","text":"情報を交換する。"},{"key":"B","text":"情報を発信する。"},{"key":"C","text":"情報を受受信する。"},{"key":"D","text":"時間を表示する。"},{"key":"E","text":"電話番号を登録する。"}],"answer":"A","explanation":"正解率: 97.35% / 情報を発信したり受信したりすることよりも上位の目的がある＝情報を交換すること"},
+  {"id":77,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":1,"item_id":"08-04.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\n固定式電話機","options":[{"key":"A","text":"情報を交換する。"},{"key":"B","text":"情報を発信する。"},{"key":"C","text":"情報を受信する。"},{"key":"D","text":"時間を表示する。"},{"key":"E","text":"電話番号を登録する。"}],"answer":"A","explanation":"正解率: 97.35% / 情報を発信したり受信したりすることよりも上位の目的がある＝情報を交換すること"},
   {"id":78,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":2,"item_id":"08-06.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\nトラック","options":[{"key":"A","text":"人を移動する。"},{"key":"B","text":"重量物を支持する。"},{"key":"C","text":"重量物を移動する。"},{"key":"D","text":"重量物を載せる。"},{"key":"E","text":"荷物をまとめる。"}],"answer":"C","explanation":"正解率: 91.94% / 人だけを運ぶわけではないし、モノを載せるだけでもありません。"},
   {"id":79,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":3,"item_id":"08-12.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\n腕時計","options":[{"key":"A","text":"時刻を表示する。"},{"key":"B","text":"手首に固定する。"},{"key":"C","text":"時間を計測する。"},{"key":"D","text":"装飾する。"},{"key":"E","text":"時間を知らせる。"}],"answer":"A","explanation":"基本機能は「時刻を表示する」です。"},
   {"id":80,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":4,"item_id":"08-15.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\nハサミ","options":[{"key":"A","text":"紙を切断する。"},{"key":"B","text":"対象物を切断する。"},{"key":"C","text":"形を整える。"},{"key":"D","text":"力を伝達する。"},{"key":"E","text":"刃を交差させる。"}],"answer":"B","explanation":"ハサミの基本機能は紙に限らず「対象物を切断する」です。"},
@@ -284,7 +360,6 @@ const EMBEDDED_QUESTIONS = [
   {"id":86,"type":"8機能選択","category":"2-1-3/2-1-4機能表現・基本機能","number":10,"item_id":"08-30.00","question":"以下の製品についての機能の表現のなかから、最上位機能（基本機能）を１つ選択しなさい。\n信号機","options":[{"key":"A","text":"ライトを点灯する。"},{"key":"B","text":"赤と青を表示する。"},{"key":"C","text":"交通を制御する。"},{"key":"D","text":"事故を防ぐ。"},{"key":"E","text":"指示を与える。"}],"answer":"C","explanation":"基本機能は「交通を制御する」です。"}
 ];
 
-// 初期化とカテゴリの動的生成
 document.addEventListener('DOMContentLoaded', () => {
   initCategories();
   renderQuestions();
